@@ -1,0 +1,11 @@
+# Build settings, this is not a title
+set(NAME "demo")
+set(VERSION "1.0")
+
+# Supported devices
+set(DEVICES "cpu;gpu")
+message("Building for ${DEVICES}")
+
+# Sources
+set(SOURCES "main.cpp" "utils.cpp" "server.cpp")
+add_library(demo ${SOURCES})
