@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from src.chunking import Chunking, beta_chunking
+from src.chunking import Chunking, index
 
 LIMIT = 2000
 ROOT = Path("data/raw")
@@ -15,7 +15,7 @@ def main() -> None:
         if p.is_file() and p.suffix in EXTENSIONS
     )
     chunker = Chunking()
-    beta_chunking(chunker, files, LIMIT)
+    index(files, LIMIT, chunker)
 
     by_file: dict[str, list[dict]] = {}
     for chunk in chunker.chunks:
