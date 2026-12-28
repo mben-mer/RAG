@@ -77,7 +77,7 @@ class Chunking():
                     list_line.append((nb_line, [node.name, n.name]))
         return self.add_sub_nodes_class(list_line, lines, start, end)
 
-    def add_nodes_py(self, list_line, lines):
+    def add_nodes_py(self, list_line, lines) -> list | int:
         start, pos, j = 0, 0, 0
         result = []
         for i, line in enumerate(lines):
@@ -94,7 +94,11 @@ class Chunking():
         return result
 
     def split_section_py(self, texte: str):
-        res = ast.parse(texte)
+        try:
+            res = ast.parse(texte)
+        except SyntaxError as e:
+            print(f"Syntax error on line {e.lineno} : {e.msg}")
+            return 1
         list_line = []
         lines = StringIO(texte).readlines()
         for node in res.body:
@@ -131,7 +135,11 @@ class Chunking():
             for sec in section:
                 self.sub_segmentation(name, text, chunk_size, sec)
         elif name.endswith(".py"):
-            for block in self.split_section_py(text):
+            value = self.split_section_py(text)
+            if value == 1:
+                print(f"Files '{name}' are skipped.")
+                return
+            for block in value:
                 start, end, _, nodes = block
                 names = [n.name for n in nodes if hasattr(n, "name")]
                 is_class = bool(nodes) and isinstance(nodes[0], ast.ClassDef)
@@ -151,7 +159,7 @@ def index(data, chunk_size, chunking: Chunking):
         try:
             text = Path(name).read_text(encoding="utf-8")
         except OSError as e:
-            print(f"Lecture impossible : {e}")
+            print(f"Cannot be read : {e}")
             continue
         if not text.strip():
             print('Error')
