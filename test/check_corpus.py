@@ -12,8 +12,9 @@ EXTENSIONS = {".md", ".txt", ".py"}
 def main() -> None:
     files = sorted(
         str(p) for p in ROOT.rglob("*")
-        if p.is_file() and p.suffix in EXTENSIONS
+        if p.is_file() and not str(p).endswith('__init__.py') and p.suffix in EXTENSIONS
     )
+
     chunker = Chunking()
     index(files, LIMIT, chunker)
 

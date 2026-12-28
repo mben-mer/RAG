@@ -137,7 +137,7 @@ class Chunking():
         elif name.endswith(".py"):
             value = self.split_section_py(text)
             if value == 1:
-                print(f"Files '{name}' are skipped.")
+                print(f"Warning: files '{name}' are skipped.")
                 return
             for block in value:
                 start, end, _, nodes = block
@@ -154,7 +154,7 @@ class Chunking():
             self.sub_segmentation(name, text, chunk_size, (0, len(text), []))
 
 
-def index(data, chunk_size, chunking: Chunking):
+def index(data: list[str], chunk_size, chunking: Chunking):
     for i, name in enumerate(data):
         try:
             text = Path(name).read_text(encoding="utf-8")
@@ -162,7 +162,7 @@ def index(data, chunk_size, chunking: Chunking):
             print(f"Cannot be read : {e}")
             continue
         if not text.strip():
-            print('Error')
+            print(f"Warning: the file '{name}' must contain at least one word")
             continue
         chunking.create_list_chunks(name, text, chunk_size)
 

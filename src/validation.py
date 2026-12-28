@@ -16,11 +16,12 @@ def valided_directory_path(name_directory: str) -> None:
 
 
 def add_files(name_directory: str) -> list[str]:
-    directory = Path(name_directory)
-    extensions = {'.md', '.py', '.txt'}
+    PATH_DIRECTORY = Path(name_directory)
+    EXTENSIONS = {'.md', '.py', '.txt'}
     files = sorted(
-            str(p) for p in directory.rglob("*")
-            if p.is_file() and p.suffix in extensions
+            str(p) for p in PATH_DIRECTORY.rglob("*")
+            if p.is_file() and not str(p).endswith('__init__.py')
+            and p.suffix in EXTENSIONS
         )
     return files
 
