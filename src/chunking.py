@@ -2,6 +2,7 @@ from src.validation import chunks
 import ast
 from io import StringIO
 from pathlib import Path
+import re
 
 
 class Chunking():
@@ -83,7 +84,8 @@ class Chunking():
         for i, line in enumerate(lines):
             if j + 1 < len(list_line) and i == list_line[j + 1][0]:
                 if start != pos:
-                    result.append((start, pos, list_line[j][0], list_line[j][1]))
+                    result.append((start, pos, list_line[j][0],
+                                   list_line[j][1]))
                 start = pos
                 j += 1
             pos += len(line)
@@ -122,14 +124,18 @@ class Chunking():
     def sub_segmentation(self, name, text: str, chunk_size, block):
         start, end, title = block
         while start < end:
+            words = re.findall(r"\b\w+\b", text[start:end])
             if end - start <= chunk_size:
-                self.chunks.append({"name": name, "start": start, "end": end, "title": title})
+                self.chunks.append({"name": name, "start": start, "end": end,
+                                    "title": title, "words": words})
                 break
             value = self.find_split(text, chunk_size, start)
-            self.chunks.append({"name": name, "start": start, "end": value, "title": title})
+            self.chunks.append({"name": name, "start": start, "end": value,
+                                "title": title, "words": words})
             start = value
 
-    def create_list_chunks(self, name: str, text: str, chunk_size: int) -> None:
+    def create_list_chunks(self, name: str, text: str,
+                           chunk_size: int) -> None:
         if name.endswith('.md'):
             section = self.split_section(text)
             for sec in section:
