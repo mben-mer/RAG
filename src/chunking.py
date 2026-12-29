@@ -1,7 +1,5 @@
-from src.validation import chunks
 import ast
 from io import StringIO
-from pathlib import Path
 import re
 
 
@@ -122,16 +120,20 @@ class Chunking():
         return start + size
 
     def sub_segmentation(self, name, text: str, chunk_size, block):
-        start, end, title = block
+        start, end, titles = block
         while start < end:
             words = re.findall(r"\b\w+\b", text[start:end])
             if end - start <= chunk_size:
-                self.chunks.append({"name": name, "start": start, "end": end,
-                                    "title": title, "words": words})
+                self.chunks.append({"file_path": name,
+                                    "first_character_index": start,
+                                    "last_character_index": end,
+                                    "titles": titles, "words_text": words})
                 break
             value = self.find_split(text, chunk_size, start)
-            self.chunks.append({"name": name, "start": start, "end": value,
-                                "title": title, "words": words})
+            self.chunks.append({"file_path": name,
+                                "first_character_index": start,
+                                "last_character_index": value,
+                                "titles": titles, "words_text": words})
             start = value
 
     def create_list_chunks(self, name: str, text: str,
@@ -158,23 +160,3 @@ class Chunking():
                     )
         else:
             self.sub_segmentation(name, text, chunk_size, (0, len(text), []))
-
-
-def index(data: list[str], chunk_size, chunking: Chunking):
-    for i, name in enumerate(data):
-        try:
-            text = Path(name).read_text(encoding="utf-8")
-        except OSError as e:
-            print(f"Cannot be read : {e}")
-            continue
-        if not text.strip():
-            print(f"Warning: the file '{name}' must contain at least one word")
-            continue
-        chunking.create_list_chunks(name, text, chunk_size)
-
-
-if __name__ == "__main__":
-    data = chunks("mini_corpus")
-    chunking = Chunking()
-    index(data, 200, chunking)
-    print(chunking.chunks)
