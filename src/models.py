@@ -5,7 +5,7 @@ class DirectoryModel(BaseModel):
     d: DirectoryPath
 
 
-class MinimalSource(BaseModel):
+class ChunkModel(BaseModel):
     file_path: str
     first_character_index: int
     last_character_index: int

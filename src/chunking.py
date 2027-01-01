@@ -119,21 +119,42 @@ class Chunking():
             return new_line + 1
         return start + size
 
+    @staticmethod
+    def transform_titles(titles: list[str]):
+        if not titles:
+            return []
+        result = []
+        for title in titles:
+            words_title = re.findall(r"[A-Za-z0-9]+", title)
+            if words_title:
+                for word in words_title:
+                    result.append(word.lower())
+        return result
+
+    @staticmethod
+    def tranform_text(text):
+        words = re.findall(r"[A-Za-z0-9]+", text)
+        if not words:
+            return []
+        return [word.lower() for word in words]
+
+    def add_chunks(self, name, start, end, titles, words):
+        self.chunks.append({"file_path": name,
+                            "first_character_index": start,
+                            "last_character_index": end,
+                            "titles": titles, "words_text": words})
+
     def sub_segmentation(self, name, text: str, chunk_size, block):
         start, end, titles = block
+        titles = self.transform_titles(titles)
         while start < end:
-            words = re.findall(r"\b\w+\b", text[start:end])
             if end - start <= chunk_size:
-                self.chunks.append({"file_path": name,
-                                    "first_character_index": start,
-                                    "last_character_index": end,
-                                    "titles": titles, "words_text": words})
+                words = self.tranform_text(text[start:end])
+                self.add_chunks(name, start, end, titles, words)
                 break
             value = self.find_split(text, chunk_size, start)
-            self.chunks.append({"file_path": name,
-                                "first_character_index": start,
-                                "last_character_index": value,
-                                "titles": titles, "words_text": words})
+            words = self.tranform_text(text[start:value])
+            self.add_chunks(name, start, value, titles, words)
             start = value
 
     def create_list_chunks(self, name: str, text: str,

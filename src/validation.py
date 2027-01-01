@@ -1,7 +1,7 @@
 from pydantic import ValidationError
 import sys
 from pathlib import Path
-from src.models import MinimalSource, DirectoryModel
+from src.models import ChunkModel, DirectoryModel
 
 
 def valided_directory_path(name_directory: str) -> None:
@@ -37,9 +37,9 @@ def chunks(name):
     return data
 
 
-def valid_minimal_source(minimal_source):
+def valid_chunk_model(minimal_source):
     try:
-        MinimalSource(**minimal_source)
+        ChunkModel(**minimal_source)
     except ValidationError as e:
         print(f"Error: {e.errors()[0]['type']} \n"
               f"{e.errors()[0]['msg']}: {e.errors()[0]['loc']} \n"
